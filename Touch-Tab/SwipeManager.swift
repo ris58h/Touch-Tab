@@ -34,13 +34,43 @@ class SwipeManager {
         }
     }
 
-    static func start() {
-        if eventTap != nil {
-            debugPrint("SwipeManager is already started")
-            return
+    enum StartupState {
+        case needsAccessibility
+        case retrying
+        case running
+    }
+
+    @discardableResult
+    static func start(hasAccess: Bool,
+                      checkAccess: @escaping () -> Bool = AXIsProcessTrusted,
+                      installTap: @escaping () -> Bool = installEventTap,
+                      onStateChange: @escaping (StartupState) -> Void) -> Timer? {
+        var state: StartupState?
+        func attempt(_ trusted: Bool) -> Bool {
+            let next: StartupState
+            if trusted {
+                next = installTap() ? .running : .retrying
+            } else {
+                next = .needsAccessibility
+            }
+            if state != next {
+                state = next
+                onStateChange(next)
+            }
+            return next == .running
         }
-        debugPrint("SwipeManager start")
-        eventTap = CGEvent.tapCreate(
+
+        guard !attempt(hasAccess) else { return nil }
+        return Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { timer in
+            if attempt(checkAccess()) {
+                timer.invalidate()
+            }
+        }
+    }
+
+    private static func installEventTap() -> Bool {
+        if eventTap != nil { return true }
+        guard let tap = CGEvent.tapCreate(
             tap: .cghidEventTap,
             place: .headInsertEventTap,
             options: .defaultTap,
@@ -49,15 +79,18 @@ class SwipeManager {
                 return SwipeManager.eventHandler(proxy: proxy, eventType: type, cgEvent: cgEvent, userInfo: userInfo)
             },
             userInfo: nil
-        )
-        if eventTap == nil {
-            debugPrint("SwipeManager couldn't create event tap")
-            return
+        ), let source = CFMachPortCreateRunLoopSource(nil, tap, 0) else {
+            return false
         }
-        
-        let runLoopSource = CFMachPortCreateRunLoopSource(nil, eventTap, 0)
-        CFRunLoopAddSource(CFRunLoopGetCurrent(), runLoopSource, CFRunLoopMode.commonModes)
-        CGEvent.tapEnable(tap: eventTap!, enable: true)
+
+        CFRunLoopAddSource(CFRunLoopGetCurrent(), source, CFRunLoopMode.commonModes)
+        CGEvent.tapEnable(tap: tap, enable: true)
+        guard CGEvent.tapIsEnabled(tap: tap) else {
+            CFMachPortInvalidate(tap)
+            return false
+        }
+        eventTap = tap
+        return true
     }
     
     private static func eventHandler(proxy: CGEventTapProxy, eventType: CGEventType, cgEvent: CGEvent, userInfo: UnsafeMutableRawPointer?) -> Unmanaged<CGEvent>? {
@@ -66,7 +99,9 @@ class SwipeManager {
         } else if (eventType == .tapDisabledByUserInput || eventType == .tapDisabledByTimeout) {
             debugPrint("SwipeManager tap disabled", eventType.rawValue)
             shared.endGesture()
-            CGEvent.tapEnable(tap: eventTap!, enable: true)
+            if let tap = eventTap {
+                CGEvent.tapEnable(tap: tap, enable: true)
+            }
         }
         return Unmanaged.passUnretained(cgEvent)
     }

@@ -22,8 +22,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         #endif
 
         createStatusBarItem()
-        requestAccessibilityPermission() {
-            SwipeManager.start()
+        SwipeManager.start(hasAccess: PrivacyHelper.isProcessTrustedWithPrompt()) { [weak self] state in
+            self?.updateStatusBarItem(state)
         }
     }
 
@@ -32,58 +32,43 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         return true
     }
 
-    private func requestAccessibilityPermission(completion: @escaping ()->()) {
-        let isAccessibilityPermissionGranted = PrivacyHelper.isProcessTrustedWithPrompt()
-        debugPrint("Accessibility permission", isAccessibilityPermissionGranted)
-        if isAccessibilityPermissionGranted {
-            completion()
-        } else {
-            addAccessibilityWarning()
-            Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [self] timer in
-                if AXIsProcessTrusted() {
-                    debugPrint("Accessibility permission granted")
-                    removeAccessibilityWarning()
-                    timer.invalidate()
-                    completion()
-                }
-            }
-        }
-    }
-
     private func createStatusBarItem() {
         statusBarItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
-        statusBarItem.button?.image = AppDelegate.statusIcon
-        statusBarItem.button?.toolTip = BundleInfo.displayName()
         statusBarItem.behavior = .removalAllowed
+    }
 
-        statusBarItem.menu = NSMenu()
-        statusBarItem.menu?.addItem(
+    private func updateStatusBarItem(_ state: SwipeManager.StartupState) {
+        let menu = NSMenu()
+        statusBarItem.button?.image = state == .running ? AppDelegate.statusIcon : AppDelegate.statusIconWarning
+        statusBarItem.button?.toolTip = BundleInfo.displayName()
+
+        switch state {
+        case .needsAccessibility:
+            let warning = NSMenuItem(title: "No Accessibility Access", action: nil, keyEquivalent: "")
+            warning.image = AppDelegate.templateImage(named: "MenuItem-Warning")
+            warning.toolTip = "Grant access to this application in Privacy & Security settings, located in System Settings"
+            warning.isEnabled = false
+            menu.addItem(warning)
+            menu.addItem(withTitle: "Authorize...", action: #selector(openPrivacyAccessibility), keyEquivalent: "")
+            menu.addItem(.separator())
+        case .retrying:
+            let message = "Swipe detection unavailable. Retrying…"
+            statusBarItem.button?.toolTip = message
+            menu.addItem(withTitle: message, action: nil, keyEquivalent: "").isEnabled = false
+            menu.addItem(.separator())
+        case .running:
+            break
+        }
+
+        menu.addItem(
             withTitle: "About \(BundleInfo.displayName())",
             action: #selector(AppDelegate.showAbout),
             keyEquivalent: "")
-        statusBarItem.menu?.addItem(
+        menu.addItem(
             withTitle: "Quit",
             action: #selector(AppDelegate.quit),
             keyEquivalent: "")
-    }
-
-    private func addAccessibilityWarning() {
-        statusBarItem.button?.image = AppDelegate.statusIconWarning
-        let warningDescriptionMenuItem = NSMenuItem(title: "No Accessibility Access", action: nil, keyEquivalent: "")
-        warningDescriptionMenuItem.image = AppDelegate.templateImage(named: "MenuItem-Warning")
-        warningDescriptionMenuItem.toolTip = "Grant access to this application in Privacy & Security settings, located in System Settings"
-        warningDescriptionMenuItem.isEnabled = false
-        let openPrivacyAccessibilityMenuItem = NSMenuItem(title: "Authorize...", action: #selector(openPrivacyAccessibility), keyEquivalent: "")
-        statusBarItem.menu?.insertItem(warningDescriptionMenuItem, at: 0)
-        statusBarItem.menu?.insertItem(openPrivacyAccessibilityMenuItem, at: 1)
-        statusBarItem.menu?.insertItem(NSMenuItem.separator(), at: 2)
-    }
-
-    private func removeAccessibilityWarning() {
-        statusBarItem.button?.image = AppDelegate.statusIcon
-        statusBarItem.menu?.removeItem(at: 2)
-        statusBarItem.menu?.removeItem(at: 1)
-        statusBarItem.menu?.removeItem(at: 0)
+        statusBarItem.menu = menu
     }
 
     @objc private func openPrivacyAccessibility() {

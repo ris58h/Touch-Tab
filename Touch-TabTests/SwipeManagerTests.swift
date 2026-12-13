@@ -234,3 +234,85 @@ final class SwipeManagerTests: XCTestCase {
         XCTAssertEqual(events, [])
     }
 }
+
+final class SwipeManagerStartupTests: XCTestCase {
+    private var trusted = true
+    private var tapAvailable = false
+    private var attempts = 0
+    private var states: [SwipeManager.StartupState] = []
+    private var timer: Timer?
+
+    override func tearDown() {
+        timer?.invalidate()
+        super.tearDown()
+    }
+
+    private func start() {
+        timer = SwipeManager.start(
+            hasAccess: trusted,
+            checkAccess: { self.trusted },
+            installTap: {
+                self.attempts += 1
+                return self.tapAvailable
+            },
+            onStateChange: { self.states.append($0) }
+        )
+    }
+
+    func testImmediateSuccessDoesNotSchedulePolling() {
+        tapAvailable = true
+        start()
+        XCTAssertEqual(states, [.running])
+        XCTAssertEqual(attempts, 1)
+        XCTAssertNil(timer)
+    }
+
+    func testTapFailureRetriesUntilSuccessAndStopsPolling() throws {
+        start()
+        XCTAssertEqual(states, [.retrying])
+        let timer = try XCTUnwrap(timer)
+        timer.fire()
+        XCTAssertEqual(attempts, 2)
+        XCTAssertEqual(states, [.retrying])
+
+        tapAvailable = true
+        timer.fire()
+        XCTAssertEqual(attempts, 3)
+        XCTAssertEqual(states, [.retrying, .running])
+        XCTAssertFalse(timer.isValid)
+    }
+
+    func testPermissionGrantAloneDoesNotClearWarning() throws {
+        trusted = false
+        start()
+        let timer = try XCTUnwrap(timer)
+        timer.fire()
+        XCTAssertEqual(attempts, 0)
+        XCTAssertEqual(states, [.needsAccessibility])
+
+        trusted = true
+        timer.fire()
+        XCTAssertEqual(states, [.needsAccessibility, .retrying])
+        XCTAssertTrue(timer.isValid)
+
+        tapAvailable = true
+        timer.fire()
+        XCTAssertEqual(states, [.needsAccessibility, .retrying, .running])
+        XCTAssertFalse(timer.isValid)
+    }
+
+    func testLosingPermissionWhileRetryingPausesTapCreation() throws {
+        start()
+        let timer = try XCTUnwrap(timer)
+        trusted = false
+        timer.fire()
+        XCTAssertEqual(attempts, 1)
+        XCTAssertEqual(states, [.retrying, .needsAccessibility])
+
+        trusted = true
+        tapAvailable = true
+        timer.fire()
+        XCTAssertEqual(states, [.retrying, .needsAccessibility, .running])
+        XCTAssertFalse(timer.isValid)
+    }
+}
