@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Touch-Tab — Switch apps with a swipe on Mac</title>
+  <meta name="description" content="Switch between Mac apps with a three-finger swipe on your trackpad. See Touch-Tab in action and download it free for macOS 10.15 or later.">
+  <link rel="icon" href="icon.png">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="demo.js"></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="./">
+      <img src="icon.png" width="40" height="40" alt="">
+      Touch-Tab
+    </a>
+    <nav aria-label="Main">
+      <a href="#installation">Installation</a>
+      <a href="#faq">FAQ</a>
+      <a class="github" href="https://github.com/ris58h/Touch-Tab" aria-label="GitHub">
+        <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 .7a11.6 11.6 0 0 0-3.67 22.62c.58.1.79-.25.79-.56v-2.17c-3.23.7-3.9-1.37-3.9-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.06-.72.08-.71.08-.71 1.16.08 1.78 1.2 1.78 1.2 1.04 1.78 2.72 1.27 3.38.97.1-.75.41-1.27.74-1.56-2.58-.29-5.29-1.29-5.29-5.75 0-1.27.45-2.31 1.2-3.12-.12-.29-.52-1.47.12-3.07 0 0 .98-.31 3.2 1.19a11.1 11.1 0 0 1 5.82 0c2.22-1.5 3.2-1.19 3.2-1.19.64 1.6.24 2.78.12 3.07.75.81 1.2 1.85 1.2 3.12 0 4.47-2.72 5.45-5.3 5.74.42.36.79 1.07.79 2.16v3.19c0 .31.21.67.8.56A11.6 11.6 0 0 0 12 .7Z"/>
+        </svg>
+        <span>GitHub</span>
+      </a>
+    </nav>
+  </header>
+  <main>
+    <section class="hero" aria-labelledby="title">
+      <h1 id="title">Switch apps <span>with a <em>swipe.</em></span></h1>
+      <p class="intro">Bring <kbd aria-label="Command">⌘</kbd> <kbd>Tab</kbd> to your trackpad with a three-finger swipe.</p>
+      <a class="download" href="https://github.com/ris58h/Touch-Tab/releases/latest/download/Touch-Tab.zip">
+        <svg width="21" height="24" fill="currentColor" viewBox="0 0 22 26" aria-hidden="true">
+          <path d="M17.8 13.8c0-2.2 1.1-4 3.1-5.2-1.2-1.7-3.2-2.7-5.2-2.7-2.2 0-3.4 1.1-4.8 1.1-1.2 0-2.8-1.1-4.6-1C2.7 6.1.3 9.4.3 13.7c0 2.7 1 5.6 2.4 7.8 1.3 2.1 2.6 3.9 4.5 3.8 1.7 0 2.2-1.1 4.2-1.1s2.6 1.1 4.3 1.1c1.8 0 3-1.8 4.3-3.8.7-1.1 1.2-2.2 1.6-3.4a5.5 5.5 0 0 1-3.8-4.3ZM15.9.3c-1.3.1-2.9.9-3.8 2-1 1.1-1.6 2.5-1.5 3.9 1.5.1 3-.7 4-1.9.9-1.1 1.5-2.6 1.3-4Z"/>
+        </svg>
+        Download for macOS
+      </a>
+      <p class="requirements">Free <span>·</span> macOS 10.15 or later</p>
+
+      <figure>
+        <div class="frame">
+          <video muted loop playsinline aria-label="Three fingers swipe across a trackpad, moving the selection through the Mac app switcher."></video>
+          <noscript>
+            <video muted playsinline controls aria-label="Three fingers swipe across a trackpad to select an app.">
+              <source media="(max-width: 480px), (orientation: portrait)" src="demo-abstract-vertical.mp4#t=1.4">
+              <source src="demo-abstract-horizontal.mp4#t=1.4">
+            </video>
+          </noscript>
+        </div>
+        <figcaption hidden>
+          <div class="styles" role="group" aria-label="Demo style">
+            <button type="button" data-style="abstract">
+              <svg width="20" height="16" viewBox="0 0 20 16" fill="currentColor" aria-hidden="true">
+                <circle cx="3" cy="9" r="2.6"/><circle cx="10" cy="6" r="2.6"/><circle cx="17" cy="9" r="2.6"/>
+              </svg>
+              Abstract
+            </button>
+            <button type="button" data-style="real">
+              <svg width="17" height="18" viewBox="0 0 20 22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M6 12V5a1.6 1.6 0 0 1 3.2 0v5-7a1.6 1.6 0 0 1 3.2 0v7-5.4a1.6 1.6 0 0 1 3.2 0V11 8a1.6 1.6 0 0 1 3.2 0v6a6.8 6.8 0 0 1-6.8 6.8c-3.1 0-5.1-1.3-6.8-3.5l-3.7-5.1c-1.3-2 .9-3.5 2.5-2Z"/>
+              </svg>
+              Real hand
+            </button>
+          </div>
+        </figcaption>
+      </figure>
+    </section>
+
+    <section id="installation">
+      <h2>Installation</h2>
+      <ol>
+        <li>
+          <h3>Move Touch-Tab to Applications</h3>
+          <p>Unzip <a href="https://github.com/ris58h/Touch-Tab/releases/latest/download/Touch-Tab.zip">Touch-Tab.zip</a>, drag Touch-Tab into your Applications folder and open it.</p>
+        </li>
+        <li>
+          <h3>Allow Accessibility access</h3>
+          <p>Touch-Tab needs this permission to detect swipes across apps. In System Settings, go to Privacy &amp; Security → Accessibility and enable Touch-Tab.</p>
+        </li>
+        <li>
+          <h3>Free up the three-finger swipe</h3>
+          <p>In Trackpad → More Gestures, set “Swipe between full-screen apps” to four fingers or turn it off. Now swipe left or right with three fingers to switch apps.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section id="faq">
+      <h2>Frequently asked questions</h2>
+      <details>
+        <summary>How do I keep the app switcher open?</summary>
+        <p>Swipe slowly or hold your fingers on the trackpad after a swipe. Scroll with two fingers to move faster through the apps. Lift your fingers to open the selected app.</p>
+      </details>
+      <details>
+        <summary>Why does macOS warn me when I open Touch-Tab?</summary>
+        <p>Touch-Tab is ad hoc signed, so macOS may warn that Apple can’t check it for malicious software. If you trust the download, follow <a href="https://support.apple.com/en-us/102445">Apple’s instructions for opening the app</a>.</p>
+      </details>
+      <details>
+        <summary>What if swiping doesn’t switch apps?</summary>
+        <p>Check that Touch-Tab has Accessibility access and that three fingers aren’t assigned to switching full-screen apps. After an update, you may need to remove Touch-Tab from the Accessibility list and add it again.</p>
+        <p>If the page scrolls when you swipe, try assigning a vertical three-finger swipe to Mission Control or App Exposé in Trackpad → More Gestures. <a href="https://github.com/ris58h/Touch-Tab/issues/1">See the known issue</a>.</p>
+      </details>
+      <details>
+        <summary>Can I hide the menu bar icon?</summary>
+        <p>Hold Command and drag the icon out of the menu bar. Release it when you see the ×. Open Touch-Tab again to bring it back.</p>
+      </details>
+    </section>
+  </main>
+  <footer>
+    <a href="./">Touch-Tab</a>
+    <a href="https://github.com/ris58h/Touch-Tab/issues">Report an issue ↗</a>
+    <a href="https://www.buymeacoffee.com/ris58h">Buy me a coffee ↗</a>
+  </footer>
+</body>
+</html>
