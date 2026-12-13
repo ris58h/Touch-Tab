@@ -3,6 +3,7 @@
 
 # Xcode
 /.build/
+/Local.mk
 *.xcuserstate
 project.xcworkspace/
 xcuserdata/
