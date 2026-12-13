@@ -22,9 +22,7 @@ kbd {
   border-color: #394458;
   box-shadow: 0 20px 50px -12px #0008;
 }
-/* Darken the illustration only, leaving the real-hand footage untouched. */
-video[src^="demo-abstract-"],
-.frame noscript video {
+.frame video {
   filter: invert(.92) hue-rotate(180deg) brightness(1.35);
 }
 /* The video filter also inverts the browser's playback controls. */
