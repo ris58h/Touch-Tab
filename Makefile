@@ -2,10 +2,13 @@ XCODEBUILD = xcodebuild -project Touch-Tab.xcodeproj -derivedDataPath .build
 LOCAL = -configuration Debug -destination 'platform=macOS,arch=$(shell uname -m)'
 RELEASE_APP = .build/Build/Products/Release/Touch-Tab.app
 
-.PHONY: build test release
+.PHONY: build run test release
 
 build:
 	$(XCODEBUILD) -scheme Touch-Tab $(LOCAL) build
+
+run: build
+	open ".build/Build/Products/Debug/Touch-Tab Debug.app"
 
 test:
 	$(XCODEBUILD) -scheme Touch-TabTests $(LOCAL) test
