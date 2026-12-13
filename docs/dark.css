@@ -1,0 +1,34 @@
+:root {
+  color-scheme: dark;
+  --page: #10141c;
+  --text: #f3f6fc;
+  --blue: #76b5ff;
+  --muted: #b1bdd0;
+  --line: #323e51;
+  --track: #212b3a;
+  --selected: #354359;
+}
+
+.brand img { filter: invert(.94) drop-shadow(0 3px 3px #0004); }
+.github:hover { background: var(--track); }
+.intro { color: #d0daea; }
+kbd {
+  background: linear-gradient(#364257, #283347);
+  border-color: #495770;
+  box-shadow: 0 2px 0 #53617a, 0 3px 4px #0004;
+}
+.frame {
+  background: #222c3a;
+  border-color: #394458;
+  box-shadow: 0 20px 50px -12px #0008;
+}
+/* Darken the illustration only, leaving the real-hand footage untouched. */
+video[src^="demo-abstract-"],
+.frame noscript video {
+  filter: invert(.92) hue-rotate(180deg) brightness(1.35);
+}
+/* The video filter also inverts the browser's playback controls. */
+.frame noscript video::-webkit-media-controls {
+  filter: invert(1) hue-rotate(180deg);
+}
+li::before { background: #1a304c; }

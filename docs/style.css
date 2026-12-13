@@ -1,37 +1,43 @@
 :root {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  color: #101c31;
+  color-scheme: light;
+  background: var(--page);
+  color: var(--text);
+  --page: white;
+  --text: #101c31;
   --blue: #0864dc;
   --muted: #455671;
   --line: #dce3eb;
+  --track: #e2e9f2c2;
+  --selected: white;
 }
 
 * { box-sizing: border-box; }
 body, h1, h2, h3, p, figure, ol { margin: 0; }
 a { color: inherit; text-decoration: none; }
 a:hover, summary:hover { color: var(--blue); }
-:focus-visible { outline: 3px solid #09499b; outline-offset: 4px; }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; }
 button, summary { cursor: pointer; }
 button { border: none; background: none; font: inherit; color: inherit; }
 
-body {
-  padding: 0 5%;
-  background: white;
-}
+body { padding: 0 5%; }
 
-header, nav, .brand, .github, .download, figcaption, .styles, button, footer {
+nav, .brand, .github, .download, figcaption, .styles, .theme, button, footer {
   display: flex;
   align-items: center;
 }
 
 header {
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
   max-width: 1120px;
   margin: auto;
   padding: 24px 0;
 }
 
 .brand {
+  justify-self: start;
   font-size: 22px;
   letter-spacing: -.025em;
   font-weight: 700;
@@ -39,7 +45,7 @@ header {
 }
 .brand img { filter: drop-shadow(0 3px 3px #1735551a); }
 
-nav { gap: 34px; font-size: 15px; font-weight: 550; }
+nav { grid-column: 3; justify-self: end; gap: 34px; font-size: 15px; font-weight: 550; }
 .github {
   gap: 8px;
   padding: 10px 17px;
@@ -47,6 +53,30 @@ nav { gap: 34px; font-size: 15px; font-weight: 550; }
   border-radius: 40px;
 }
 .github:hover { background: #f5f9ff; color: inherit; }
+
+.theme { justify-self: center; }
+.theme label { position: relative; }
+.theme input {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.theme svg {
+  display: block;
+  width: 36px;
+  height: 36px;
+  padding: 9px;
+  border-radius: 50%;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+.theme input:focus-visible + svg { outline: 2px solid var(--blue); }
 
 .hero {
   text-align: center;
@@ -127,10 +157,10 @@ figure { margin: 46px auto 0; max-width: 900px; }
 .frame > video:not([src]), [hidden] { display: none; }
 
 figcaption { justify-content: center; margin-top: 26px; }
-.styles {
+.styles, .theme {
   border-radius: 32px;
   padding: 4px;
-  background: #e2e9f2c2;
+  background: var(--track);
   color: var(--muted);
 }
 button {
@@ -142,13 +172,13 @@ button {
   border-radius: 24px;
   height: 36px;
 }
-button:hover { color: var(--blue); }
-button[aria-pressed="true"] {
-  background: white;
+button:hover, .theme label:hover { color: var(--blue); }
+button[aria-pressed="true"], .theme input:checked + svg {
+  background: var(--selected);
   box-shadow: 0 1px 5px #19294924;
-  color: #101c31;
+  color: var(--text);
 }
-button[aria-pressed="true"] svg { color: var(--blue); }
+button[aria-pressed="true"] svg, .theme input:checked + svg { color: var(--blue); }
 
 #installation, #faq {
   max-width: 700px;
@@ -223,14 +253,21 @@ footer {
   figcaption { margin-top: 20px; }
 }
 
+@media (max-width: 860px) {
+  nav { font-size: 14px; gap: 16px; }
+  .github { padding: 8px; }
+  .github span { display: none; }
+}
+
+@media (max-width: 560px) {
+  .theme { grid-row: 2; grid-column: 1 / -1; margin-top: 16px; }
+}
+
 @media (max-width: 740px) {
   .hero { padding-top: 30px; }
   header { padding: 20px 0; }
   .brand { font-size: 18px; gap: 6px; }
   .brand img { width: 34px; height: 34px; }
-  nav { font-size: 14px; gap: 16px; }
-  .github { padding: 8px; }
-  .github span { display: none; }
   h1 { font-size: 13.7vw; font-size: clamp(42px, 13.7vw, 70px); }
   h1 span { display: block; }
   .intro { max-width: 320px; margin: 18px auto 22px; line-height: 1.7; }
