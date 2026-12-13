@@ -65,6 +65,7 @@ class SwipeManager {
             shared.handle(nsEvent.allTouches())
         } else if (eventType == .tapDisabledByUserInput || eventType == .tapDisabledByTimeout) {
             debugPrint("SwipeManager tap disabled", eventType.rawValue)
+            shared.endGesture()
             CGEvent.tapEnable(tap: eventTap!, enable: true)
         }
         return Unmanaged.passUnretained(cgEvent)
@@ -75,12 +76,15 @@ class SwipeManager {
         if touches.isEmpty {
             return
         }
-        let touchesCount = touches.allSatisfy({ $0.phase == .ended }) ? 0 : touches.count
+        if touches.contains(where: { $0.phase == .cancelled }) || touches.allSatisfy({ $0.phase == .ended }) {
+            endGesture()
+            return
+        }
 
-        switch touchesCount {
+        switch touches.count {
         case 2: processTwoFingers()
         case 3: processThreeFingers(touches: touches)
-        default: processOtherFingers()
+        default: endGesture()
         }
     }
 
@@ -116,9 +120,9 @@ class SwipeManager {
         clearEventState()
     }
 
-    private func processOtherFingers() {
+    private func endGesture() {
         if startTime != nil {
-            endGesture()
+            listener(.end)
             startTime = nil
         }
         clearEventState()
@@ -132,10 +136,6 @@ class SwipeManager {
     private func startOrContinueGesture() {
         let direction: EventType.Direction = accVelX < 0 ? .left : .right
         listener(.startOrContinue(direction: direction))
-    }
-
-    private func endGesture() {
-        listener(.end)
     }
 
     private func horizontalSwipeVelocity(touches: Set<NSTouch>) -> Float? {

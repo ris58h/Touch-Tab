@@ -5,18 +5,18 @@ final class SwipeManagerTests: XCTestCase {
     private final class Finger: NSTouch, @unchecked Sendable {
         private let id: NSNumber
         private let point: NSPoint
-        private let ended: Bool
+        private let touchPhase: NSTouch.Phase
 
-        init(id: Int, x: CGFloat, y: CGFloat, ended: Bool) {
+        init(id: Int, x: CGFloat, y: CGFloat, phase: NSTouch.Phase = .moved) {
             self.id = NSNumber(value: id)
             self.point = NSPoint(x: x, y: y)
-            self.ended = ended
+            self.touchPhase = phase
             super.init()
         }
 
         override var identity: NSCopying & NSObjectProtocol { id }
         override var normalizedPosition: NSPoint { point }
-        override var phase: NSTouch.Phase { ended ? .ended : .moved }
+        override var phase: NSTouch.Phase { touchPhase }
     }
 
     private struct KeyEvent: Equatable, CustomStringConvertible {
@@ -49,9 +49,9 @@ final class SwipeManagerTests: XCTestCase {
         now: { [unowned self] in time }
     )
 
-    private func frame(_ x: CGFloat, y: CGFloat = 0.5, count: Int = 3, ended: Bool = false, firstID: Int = 0) {
+    private func frame(_ x: CGFloat, y: CGFloat = 0.5, count: Int = 3, phase: NSTouch.Phase = .moved, firstID: Int = 0) {
         manager.handle(Set((0..<count).map {
-            Finger(id: firstID + $0, x: x, y: y, ended: ended)
+            Finger(id: firstID + $0, x: x, y: y, phase: phase)
         }))
     }
 
@@ -59,7 +59,7 @@ final class SwipeManagerTests: XCTestCase {
         frame(0.5)
         frame(0.6)
         XCTAssertEqual(events, forward)
-        frame(0.6, ended: true)
+        frame(0.6, phase: .ended)
         XCTAssertEqual(events, forward + release)
     }
 
@@ -67,14 +67,14 @@ final class SwipeManagerTests: XCTestCase {
         frame(0.5)
         frame(0.4)
         XCTAssertEqual(events, backward)
-        frame(0.4, ended: true)
+        frame(0.4, phase: .ended)
         XCTAssertEqual(events, backward + release)
     }
 
     func testShortSwipeDoesNotSwitch() {
         frame(0.5)
         frame(0.54)
-        frame(0.54, ended: true)
+        frame(0.54, phase: .ended)
         XCTAssertTrue(events.isEmpty)
     }
 
@@ -101,9 +101,9 @@ final class SwipeManagerTests: XCTestCase {
     func testFingersMustMoveInTheSameDirection() {
         frame(0.5)
         manager.handle([
-            Finger(id: 0, x: 0.4, y: 0.5, ended: false),
-            Finger(id: 1, x: 0.8, y: 0.5, ended: false),
-            Finger(id: 2, x: 0.8, y: 0.5, ended: false)
+            Finger(id: 0, x: 0.4, y: 0.5),
+            Finger(id: 1, x: 0.8, y: 0.5),
+            Finger(id: 2, x: 0.8, y: 0.5)
         ])
         XCTAssertTrue(events.isEmpty)
     }
@@ -121,7 +121,48 @@ final class SwipeManagerTests: XCTestCase {
         frame(0.6)
         manager.handle([])
         XCTAssertEqual(events, forward)
-        frame(0.6, ended: true)
+        frame(0.6, phase: .ended)
+        XCTAssertEqual(events, forward + release)
+    }
+
+    func testCancellationReleasesCommandOnceAndAllowsImmediateNextSwipe() {
+        frame(0.5)
+        frame(0.6)
+        frame(0.6, phase: .cancelled)
+        XCTAssertEqual(events, forward + release)
+
+        frame(0.6, phase: .ended)
+        frame(0.6)
+        frame(0.5)
+        frame(0.5, phase: .ended)
+        XCTAssertEqual(events, forward + release + backward + release)
+    }
+
+    func testCancellationDiscardsPartialMovementAndTouchPositions() {
+        frame(0.5)
+        frame(0.54)
+        frame(0.54, phase: .cancelled)
+        frame(0.7)
+        frame(0.74)
+        frame(0.74, phase: .ended)
+        XCTAssertEqual(events, [])
+    }
+
+    func testCancelledTouchCannotCompleteASwipe() {
+        frame(0.5)
+        manager.handle([
+            Finger(id: 0, x: 0.6, y: 0.5, phase: .cancelled),
+            Finger(id: 1, x: 0.6, y: 0.5),
+            Finger(id: 2, x: 0.6, y: 0.5)
+        ])
+        XCTAssertEqual(events, [])
+    }
+
+    func testCancellationDuringTwoFingerScrollReleasesCommand() {
+        frame(0.5)
+        frame(0.6)
+        frame(0.6, count: 2)
+        frame(0.6, count: 2, phase: .cancelled)
         XCTAssertEqual(events, forward + release)
     }
 
@@ -140,7 +181,7 @@ final class SwipeManagerTests: XCTestCase {
         time.addTimeInterval(0.25)
         frame(0.6)
         frame(0.5)
-        frame(0.5, ended: true)
+        frame(0.5, phase: .ended)
         XCTAssertEqual(events, forward + backward + release)
     }
 
@@ -157,39 +198,39 @@ final class SwipeManagerTests: XCTestCase {
         frame(0.6)
         frame(0.6, count: 1)
         XCTAssertEqual(events, forward + release)
-        frame(0.6, count: 1, ended: true)
+        frame(0.6, count: 1, phase: .ended)
         XCTAssertEqual(events, forward + release)
     }
 
     func testSeparateShortSwipesDoNotAccumulate() {
         frame(0.5)
         frame(0.54)
-        frame(0.54, ended: true)
+        frame(0.54, phase: .ended)
         XCTAssertTrue(events.isEmpty)
 
         frame(0.5, firstID: 3)
         frame(0.54, firstID: 3)
-        frame(0.54, ended: true, firstID: 3)
+        frame(0.54, phase: .ended, firstID: 3)
         XCTAssertEqual(events, [])
     }
 
     func testShortSwipeDoesNotReduceNextSwipeInOppositeDirection() {
         frame(0.5)
         frame(0.54)
-        frame(0.54, ended: true)
+        frame(0.54, phase: .ended)
 
         frame(0.5, firstID: 3)
         frame(0.41, firstID: 3)
-        frame(0.41, ended: true, firstID: 3)
+        frame(0.41, phase: .ended, firstID: 3)
         XCTAssertEqual(events, backward + release)
     }
 
     func testReusedTouchIDsDoNotCarryOverPreviousPositions() {
         frame(0.3)
-        frame(0.3, ended: true)
+        frame(0.3, phase: .ended)
 
         frame(0.6)
-        frame(0.6, ended: true)
+        frame(0.6, phase: .ended)
         XCTAssertEqual(events, [])
     }
 }
