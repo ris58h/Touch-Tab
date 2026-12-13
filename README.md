@@ -9,7 +9,7 @@ Hold after the swipe or swipe slowly to show App Switcher UI.
 Want to support? [Buy me a coffee](https://www.buymeacoffee.com/ris58h).
 
 ## Installation
-1. Download the [latest](https://github.com/ris58h/Touch-Tab/releases/latest/download/Touch-Tab.zip) `Touch-Tab.zip` from [Releases](https://github.com/ris58h/Touch-Tab/releases) page.
+1. For **macOS 12 Monterey or later**, download the latest [Touch-Tab.zip](https://github.com/ris58h/Touch-Tab/releases/latest/download/Touch-Tab.zip). For macOS 10.15 Catalina or macOS 11 Big Sur, download [Touch-Tab 1.5.0](https://github.com/ris58h/Touch-Tab/releases/download/v1.5.0/Touch-Tab.zip).
 2. Unzip the archive and move `Touch-Tab.app` into the `Applications` folder.
 3. Open Touch-Tab from Applications. If macOS says Apple couldn’t verify the app, follow the [first-launch instructions](#macos-blocks-touch-tab-on-first-launch).
 4. The app needs access to global trackpad events. Allow Touch-Tab to control your computer in `System Settings > Privacy & Security > Accessibility`. If you had Touch-Tab installed before you may need to remove Touch-Tab from the `Accessibility` list first and add it again.
