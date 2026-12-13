@@ -11,8 +11,7 @@ Want to support? [Buy me a coffee](https://www.buymeacoffee.com/ris58h).
 ## Installation
 1. Download the [latest](https://github.com/ris58h/Touch-Tab/releases/latest/download/Touch-Tab.zip) `Touch-Tab.zip` from [Releases](https://github.com/ris58h/Touch-Tab/releases) page.
 2. Unzip the archive and move `Touch-Tab.app` into the `Applications` folder.
-3. The app is ad-hoc signed so when you run the app macOS will warn you: `"Touch-Tab" can’t be opened because Apple cannot check it for malicious software`. Right-click the app and click `Open`, a 
-pop-up will appear, click `Open` again.
+3. Open Touch-Tab from Applications. If macOS says Apple couldn’t verify the app, follow the [first-launch instructions](#macos-blocks-touch-tab-on-first-launch).
 4. The app needs access to global trackpad events. Allow Touch-Tab to control your computer in `System Settings > Privacy & Security > Accessibility`. If you had Touch-Tab installed before you may need to remove Touch-Tab from the `Accessibility` list first and add it again.
 5. Disable 3-finger swipe between full-screen apps or make it 4-finger in `System Settings > Trackpad > More Gestures > Swipe between full-screen apps`.
 
@@ -24,8 +23,15 @@ pop-up will appear, click `Open` again.
 Holding ⌘ drag the item away from the status bar until you see ✖️ (cross icon) then let it go. To recover the item just open the app one more time.
 
 ## Troubleshooting
-### "Touch-Tab" can’t be opened because Apple cannot check it for malicious software
-Right-click the app and click `Open`, a pop-up will appear, click `Open` again.
+### macOS blocks Touch-Tab on first launch
+Touch-Tab is signed ad hoc and hasn’t been notarized by Apple. If you see **“Touch-Tab.app” Not Opened** because Apple couldn’t verify the app, proceed only if you trust the download.
+
+1. Click **Done** to dismiss the warning.
+2. Go to **System Settings → Privacy & Security** and scroll down to **Security**.
+3. Click **Open Anyway** next to Touch-Tab. Authenticate if prompted, then confirm that you want to open the app.
+
+See [Apple’s guide to safely opening apps](https://support.apple.com/en-us/102445) for screenshots and other warnings.
+
 ### It's running but doesn't work
 - Check that Touch-Tab is allowed to control your computer in `System Settings > Privacy & Security > Accessibility`.  If you had Touch-Tab installed before you may need to remove Touch-Tab from the `Accessibility` list first and add it again.
 - Check that 3-finger swipe is disabled in `System Settings > Trackpad > More Gestures > Swipe between full-screen apps`.
