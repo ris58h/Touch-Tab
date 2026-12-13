@@ -119,9 +119,9 @@ class SwipeManager {
     private func processOtherFingers() {
         if startTime != nil {
             endGesture()
-            clearEventState()
             startTime = nil
         }
+        clearEventState()
     }
 
     private func clearEventState() {

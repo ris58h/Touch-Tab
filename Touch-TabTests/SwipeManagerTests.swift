@@ -170,8 +170,26 @@ final class SwipeManagerTests: XCTestCase {
         frame(0.5, firstID: 3)
         frame(0.54, firstID: 3)
         frame(0.54, ended: true, firstID: 3)
-        XCTExpectFailure("Lifting before the threshold leaves movement from the first swipe.") {
-            XCTAssertEqual(events, [])
-        }
+        XCTAssertEqual(events, [])
+    }
+
+    func testShortSwipeDoesNotReduceNextSwipeInOppositeDirection() {
+        frame(0.5)
+        frame(0.54)
+        frame(0.54, ended: true)
+
+        frame(0.5, firstID: 3)
+        frame(0.41, firstID: 3)
+        frame(0.41, ended: true, firstID: 3)
+        XCTAssertEqual(events, backward + release)
+    }
+
+    func testReusedTouchIDsDoNotCarryOverPreviousPositions() {
+        frame(0.3)
+        frame(0.3, ended: true)
+
+        frame(0.6)
+        frame(0.6, ended: true)
+        XCTAssertEqual(events, [])
     }
 }
