@@ -141,6 +141,7 @@ kbd {
 
 figure { margin: 46px auto 0; max-width: 900px; }
 .frame {
+  position: relative;
   padding: 8px;
   background: #ffffffa6;
   border: 1px solid white;
@@ -155,6 +156,34 @@ figure { margin: 46px auto 0; max-width: 900px; }
   object-fit: cover;
 }
 .frame > video:not([src]), [hidden] { display: none; }
+
+.demo-status {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  color: var(--muted);
+  font-size: 14px;
+}
+/* Keep the loading announcement available to screen readers. */
+video[aria-busy] + .demo-status span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.demo-status svg { display: none; }
+video[aria-busy] + .demo-status span:not(:empty) + svg {
+  display: block;
+  color: var(--text);
+  opacity: .68;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .demo-status svg { animation: spin .8s steps(8) infinite; }
+}
+@keyframes spin { to { transform: rotate(360deg); } }
 
 figcaption { justify-content: center; margin-top: 26px; }
 .styles, .theme {
