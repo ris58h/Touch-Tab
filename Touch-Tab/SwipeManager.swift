@@ -1,26 +1,36 @@
 import Cocoa
 
 class SwipeManager {
-    private static let accVelXThreshold: Float = 0.07
+    private let accVelXThreshold: Float = 0.07
     // TODO: figure out the real value of the delay.
-    private static let appSwitcherUIDelay: Double = 0.2
+    private let appSwitcherUIDelay: Double = 0.2
 
     private static var eventTap: CFMachPort? = nil
+    private static let shared = SwipeManager(appSwitcher: AppSwitcher { $0.post(tap: .cghidEventTap) })
+
+    private let appSwitcher: AppSwitcher
+    private let now: () -> Date
+
+    init(appSwitcher: AppSwitcher, now: @escaping () -> Date = Date.init) {
+        self.appSwitcher = appSwitcher
+        self.now = now
+    }
+
     // Event state.
-    private static var accVelX: Float = 0
-    private static var prevTouchPositions: [String: NSPoint] = [:]
+    private var accVelX: Float = 0
+    private var prevTouchPositions: [String: NSPoint] = [:]
     // Gesture state. Gesture may consists of multiple events.
-    private static var startTime: Date? = nil
+    private var startTime: Date? = nil
 
     //TODO: move it somewhere else?
-    private static func listener(_ eventType: EventType) {
+    private func listener(_ eventType: EventType) {
         switch eventType {
         case .startOrContinue(.left):
-            AppSwitcher.cmdShiftTab()
+            appSwitcher.cmdShiftTab()
         case .startOrContinue(.right):
-            AppSwitcher.cmdTab()
+            appSwitcher.cmdTab()
         case .end:
-            AppSwitcher.selectInAppSwitcher()
+            appSwitcher.selectInAppSwitcher()
         }
     }
 
@@ -52,7 +62,7 @@ class SwipeManager {
     
     private static func eventHandler(proxy: CGEventTapProxy, eventType: CGEventType, cgEvent: CGEvent, userInfo: UnsafeMutableRawPointer?) -> Unmanaged<CGEvent>? {
         if eventType.rawValue == NSEvent.EventType.gesture.rawValue, let nsEvent = NSEvent(cgEvent: cgEvent) {
-            touchEventHandler(nsEvent)
+            shared.handle(nsEvent.allTouches())
         } else if (eventType == .tapDisabledByUserInput || eventType == .tapDisabledByTimeout) {
             debugPrint("SwipeManager tap disabled", eventType.rawValue)
             CGEvent.tapEnable(tap: eventTap!, enable: true)
@@ -60,9 +70,7 @@ class SwipeManager {
         return Unmanaged.passUnretained(cgEvent)
     }
     
-    private static func touchEventHandler(_ nsEvent: NSEvent) {
-        let touches = nsEvent.allTouches()
-
+    func handle(_ touches: Set<NSTouch>) {
         // Sometimes there are empty touch events that we have to skip. There are no empty touch events if Mission Control or App Expose use 3-finger swipes though.
         if touches.isEmpty {
             return
@@ -76,13 +84,13 @@ class SwipeManager {
         }
     }
 
-    private static func processTwoFingers() {
+    private func processTwoFingers() {
         // Two fingers scrolling in App Switcher is OK but we shouldn't accumulate gesture velocity here.
         clearEventState()
     }
 
-    private static func processThreeFingers(touches: Set<NSTouch>) {
-        let velX = SwipeManager.horizontalSwipeVelocity(touches: touches)
+    private func processThreeFingers(touches: Set<NSTouch>) {
+        let velX = horizontalSwipeVelocity(touches: touches)
         // We don't care about non-horizontal swipes.
         if velX == nil {
             return
@@ -94,22 +102,21 @@ class SwipeManager {
             return
         }
 
-        if startTime == nil {
-            startTime = Date()
-        } else {
-            let interval = startTime!.timeIntervalSinceNow
-            if -interval < appSwitcherUIDelay {
+        if let startTime = startTime {
+            if now().timeIntervalSince(startTime) < appSwitcherUIDelay {
                 // We skip subsequent events until App Switcher UI is shown.
                 clearEventState()
                 return
             }
+        } else {
+            startTime = now()
         }
 
         startOrContinueGesture()
         clearEventState()
     }
 
-    private static func processOtherFingers() {
+    private func processOtherFingers() {
         if startTime != nil {
             endGesture()
             clearEventState()
@@ -117,21 +124,21 @@ class SwipeManager {
         }
     }
 
-    private static func clearEventState() {
+    private func clearEventState() {
         accVelX = 0
         prevTouchPositions.removeAll()
     }
 
-    private static func startOrContinueGesture() {
+    private func startOrContinueGesture() {
         let direction: EventType.Direction = accVelX < 0 ? .left : .right
         listener(.startOrContinue(direction: direction))
     }
 
-    private static func endGesture() {
+    private func endGesture() {
         listener(.end)
     }
 
-    private static func horizontalSwipeVelocity(touches: Set<NSTouch>) -> Float? {
+    private func horizontalSwipeVelocity(touches: Set<NSTouch>) -> Float? {
         var allRight = true
         var allLeft = true
         var sumVelX = Float(0)
@@ -164,7 +171,7 @@ class SwipeManager {
         return velX
     }
     
-    private static func touchVelocity(_ touch: NSTouch) -> (Float, Float) {
+    private func touchVelocity(_ touch: NSTouch) -> (Float, Float) {
         guard let prevPosition = prevTouchPositions["\(touch.identity)"] else {
             return (0, 0)
         }

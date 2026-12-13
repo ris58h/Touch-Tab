@@ -15,6 +15,9 @@
 		58D3F9F42A8E14C80021A532 /* PrivacyHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 58D3F9F32A8E14C80021A532 /* PrivacyHelper.swift */; };
 		58DE49CA29D09BB70025BE44 /* AboutView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 58DE49C929D09BB70025BE44 /* AboutView.swift */; };
 		58FBBBE529D20D3600A15F66 /* BundleInfo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 58FBBBE429D20D3600A15F66 /* BundleInfo.swift */; };
+		C9DDBBB9C8474E97A2060EC3 /* SwipeManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 58BC5B2828B3C4C30013EAD3 /* SwipeManager.swift */; };
+		A602D68C8F384C7A92DD74DC /* AppSwitcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = 588922D329BB490400F7F843 /* AppSwitcher.swift */; };
+		D4F39D37D81F44F382FCFB41 /* SwipeManagerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00E872D51B7483BAFBED4F8 /* SwipeManagerTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -28,6 +31,8 @@
 		58D3F9F52A8E15E50021A532 /* Touch-Tab.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "Touch-Tab.entitlements"; sourceTree = "<group>"; };
 		58DE49C929D09BB70025BE44 /* AboutView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AboutView.swift; sourceTree = "<group>"; };
 		58FBBBE429D20D3600A15F66 /* BundleInfo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BundleInfo.swift; sourceTree = "<group>"; };
+		A00E872D51B7483BAFBED4F8 /* SwipeManagerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwipeManagerTests.swift; sourceTree = "<group>"; };
+		193A89994D2C47E1A2C4CFD4 /* Touch-TabTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "Touch-TabTests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -35,6 +40,7 @@
 			isa = PBXGroup;
 			children = (
 				58BC5B1728B3C37B0013EAD3 /* Touch-Tab */,
+				F96D9CEC6EC94BDF8B757E03 /* Touch-TabTests */,
 				58BC5B1628B3C37B0013EAD3 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -42,6 +48,7 @@
 		58BC5B1628B3C37B0013EAD3 /* Products */ = {
 			isa = PBXGroup;
 			children = (
+				193A89994D2C47E1A2C4CFD4 /* Touch-TabTests.xctest */,
 				58BC5B1528B3C37B0013EAD3 /* Touch-Tab.app */,
 			);
 			name = Products;
@@ -63,6 +70,14 @@
 			path = "Touch-Tab";
 			sourceTree = "<group>";
 		};
+		F96D9CEC6EC94BDF8B757E03 /* Touch-TabTests */ = {
+			isa = PBXGroup;
+			children = (
+				A00E872D51B7483BAFBED4F8 /* SwipeManagerTests.swift */,
+			);
+			path = "Touch-TabTests";
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -81,6 +96,21 @@
 			productName = "Touch-Tab";
 			productReference = 58BC5B1528B3C37B0013EAD3 /* Touch-Tab.app */;
 			productType = "com.apple.product-type.application";
+		};
+		8055743D7BC5412481FF6605 /* Touch-TabTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = D6ED1922B3E84EF1990366FA /* Build configuration list for PBXNativeTarget "Touch-TabTests" */;
+			buildPhases = (
+				9AF0B327B87F4D458BE8CCC0 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = "Touch-TabTests";
+			productName = "Touch-TabTests";
+			productReference = 193A89994D2C47E1A2C4CFD4 /* Touch-TabTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
 		};
 /* End PBXNativeTarget section */
 
@@ -112,6 +142,7 @@
 			projectRoot = "";
 			targets = (
 				58BC5B1428B3C37B0013EAD3 /* Touch-Tab */,
+				8055743D7BC5412481FF6605 /* Touch-TabTests */,
 			);
 		};
 /* End PBXProject section */
@@ -139,6 +170,16 @@
 				58BC5B2F28B3C4C30013EAD3 /* main.swift in Sources */,
 				58DE49CA29D09BB70025BE44 /* AboutView.swift in Sources */,
 				58D3F9F42A8E14C80021A532 /* PrivacyHelper.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		9AF0B327B87F4D458BE8CCC0 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C9DDBBB9C8474E97A2060EC3 /* SwipeManager.swift in Sources */,
+				A602D68C8F384C7A92DD74DC /* AppSwitcher.swift in Sources */,
+				D4F39D37D81F44F382FCFB41 /* SwipeManagerTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -319,6 +360,30 @@
 			};
 			name = Release;
 		};
+		A8024FFC7D2241B29F150758 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_IDENTITY = "-";
+				GENERATE_INFOPLIST_FILE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "ris58h.Touch-TabTests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		E6A2D3B3731B4C59A22D2CE1 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_IDENTITY = "-";
+				GENERATE_INFOPLIST_FILE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "ris58h.Touch-TabTests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -336,6 +401,15 @@
 			buildConfigurations = (
 				58BC5B2528B3C37E0013EAD3 /* Debug */,
 				58BC5B2628B3C37E0013EAD3 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		D6ED1922B3E84EF1990366FA /* Build configuration list for PBXNativeTarget "Touch-TabTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A8024FFC7D2241B29F150758 /* Debug */,
+				E6A2D3B3731B4C59A22D2CE1 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
