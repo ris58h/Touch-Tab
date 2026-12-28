@@ -41,13 +41,18 @@ final class SwipeManagerTests: XCTestCase {
 
     private var events: [KeyEvent] = []
     private var time = Date(timeIntervalSinceReferenceDate: 0)
-    private lazy var manager = SwipeManager(
-        appSwitcher: AppSwitcher { [unowned self] event in
-            events.append(KeyEvent(key: event.getIntegerValueField(.keyboardEventKeycode),
-                                   type: event.type, flags: event.flags))
-        },
-        now: { [unowned self] in time }
-    )
+    private lazy var manager = makeManager(fingerCount: 3)
+
+    private func makeManager(fingerCount: Int) -> SwipeManager {
+        SwipeManager(
+            appSwitcher: AppSwitcher { [unowned self] event in
+                events.append(KeyEvent(key: event.getIntegerValueField(.keyboardEventKeycode),
+                                       type: event.type, flags: event.flags))
+            },
+            fingerCount: fingerCount,
+            now: { [unowned self] in time }
+        )
+    }
 
     private func frame(_ x: CGFloat, y: CGFloat = 0.5, count: Int = 3, phase: NSTouch.Phase = .moved, firstID: Int = 0) {
         manager.handle(Set((0..<count).map {
@@ -114,6 +119,50 @@ final class SwipeManagerTests: XCTestCase {
             frame(0.7, count: count)
         }
         XCTAssertTrue(events.isEmpty)
+    }
+
+    func testFourFingerSwipeSwitchesWhenSelected() {
+        manager = makeManager(fingerCount: 4)
+        frame(0.5, count: 4)
+        frame(0.6, count: 4)
+        XCTAssertEqual(events, forward)
+        frame(0.6, count: 4, phase: .ended)
+        XCTAssertEqual(events, forward + release)
+    }
+
+    func testOtherFingerCountsDoNotStartSwitchingWhenFourSelected() {
+        manager = makeManager(fingerCount: 4)
+        for count in [2, 3, 5] {
+            frame(0.5, count: count)
+            frame(0.7, count: count)
+        }
+        XCTAssertTrue(events.isEmpty)
+    }
+
+    func testFourFingerGestureSurvivesFingersLandingAndLiftingOneAtATime() {
+        manager = makeManager(fingerCount: 4)
+        frame(0.5, count: 2)
+        frame(0.5, count: 3)
+        frame(0.5, count: 4)
+        frame(0.6, count: 4)
+        frame(0.6, count: 3)
+        frame(0.9, count: 3)
+        frame(0.9, count: 2)
+        XCTAssertEqual(events, forward)
+        frame(0.9, count: 1)
+        XCTAssertEqual(events, forward + release)
+    }
+
+    func testSavedFingerCountFallsBackToThree() throws {
+        let suite = "SwipeManagerTests"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+
+        XCTAssertEqual(SwipeManager.savedFingerCount(in: defaults), 3)
+        defaults.set(4, forKey: "FingerCount")
+        XCTAssertEqual(SwipeManager.savedFingerCount(in: defaults), 4)
+        defaults.set(7, forKey: "FingerCount")
+        XCTAssertEqual(SwipeManager.savedFingerCount(in: defaults), 3)
     }
 
     func testEmptyFrameDoesNotEndGesture() {
