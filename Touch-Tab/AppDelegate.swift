@@ -60,6 +60,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             break
         }
 
+        menu.addItem(createFingerCountMenuItem())
+        menu.addItem(.separator())
         menu.addItem(
             withTitle: "About \(BundleInfo.displayName())",
             action: #selector(AppDelegate.showAbout),
@@ -69,6 +71,23 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             action: #selector(AppDelegate.quit),
             keyEquivalent: "")
         statusBarItem.menu = menu
+    }
+
+    private func createFingerCountMenuItem() -> NSMenuItem {
+        let submenu = NSMenu()
+        for count in SwipeManager.supportedFingerCounts {
+            let item = submenu.addItem(withTitle: "\(count) Fingers", action: #selector(selectFingerCount), keyEquivalent: "")
+            item.tag = count
+            item.state = count == SwipeManager.fingerCount ? .on : .off
+        }
+        let menuItem = NSMenuItem(title: "Swipe with", action: nil, keyEquivalent: "")
+        menuItem.submenu = submenu
+        return menuItem
+    }
+
+    @objc private func selectFingerCount(_ sender: NSMenuItem) {
+        SwipeManager.fingerCount = sender.tag
+        sender.menu?.items.forEach { $0.state = $0 == sender ? .on : .off }
     }
 
     @objc private func openPrivacyAccessibility() {
