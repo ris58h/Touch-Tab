@@ -22,7 +22,7 @@ Want to support? [Buy me a coffee](https://www.buymeacoffee.com/ris58h).
 - Hold after the swipe or swipe slowly to show App Switcher UI. Pro tip: you can use 2-fingers scroll to switch apps in App Switcher faster.
 
 ### Hide Status Bar Item
-Holding ⌘ drag the item away from the status bar until you see ✖️ (cross icon) then let it go. To recover the item just open the app one more time.
+Choose `Hide Menu Bar Icon` in the menu, or holding ⌘ drag the item away from the status bar until you see ✖️ (cross icon) then let it go. To recover the item just open the app one more time.
 
 ## Troubleshooting
 ### macOS blocks Touch-Tab on first launch
