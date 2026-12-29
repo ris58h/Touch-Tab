@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		B1A0C0DE00000000000000B2 /* HelpView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1A0C0DE00000000000000B1 /* HelpView.swift */; };
 		B1A0C0DE00000000000000A2 /* AppHistory.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1A0C0DE00000000000000A1 /* AppHistory.swift */; };
 		B1A0C0DE00000000000000A3 /* AppHistory.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1A0C0DE00000000000000A1 /* AppHistory.swift */; };
 		588922D429BB490400F7F843 /* AppSwitcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = 588922D329BB490400F7F843 /* AppSwitcher.swift */; };
@@ -23,6 +24,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		B1A0C0DE00000000000000B1 /* HelpView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HelpView.swift; sourceTree = "<group>"; };
 		B1A0C0DE00000000000000A1 /* AppHistory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppHistory.swift; sourceTree = "<group>"; };
 		588922D329BB490400F7F843 /* AppSwitcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSwitcher.swift; sourceTree = "<group>"; };
 		58BC5B1528B3C37B0013EAD3 /* Touch-Tab.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Touch-Tab.app"; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -69,6 +71,7 @@
 				588922D329BB490400F7F843 /* AppSwitcher.swift */,
 				B1A0C0DE00000000000000A1 /* AppHistory.swift */,
 				58DE49C929D09BB70025BE44 /* AboutView.swift */,
+				B1A0C0DE00000000000000B1 /* HelpView.swift */,
 				58D3F9F32A8E14C80021A532 /* PrivacyHelper.swift */,
 			);
 			path = "Touch-Tab";
@@ -174,6 +177,7 @@
 				58FBBBE529D20D3600A15F66 /* BundleInfo.swift in Sources */,
 				58BC5B2F28B3C4C30013EAD3 /* main.swift in Sources */,
 				58DE49CA29D09BB70025BE44 /* AboutView.swift in Sources */,
+				B1A0C0DE00000000000000B2 /* HelpView.swift in Sources */,
 				58D3F9F42A8E14C80021A532 /* PrivacyHelper.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

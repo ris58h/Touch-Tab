@@ -7,6 +7,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
     private var statusBarItem: NSStatusItem!
     private var aboutWindow: NSWindow!
+    private var helpWindow: NSWindow!
 
     private static func templateImage(named: String) -> NSImage? {
         let image = NSImage(named: named)
@@ -64,6 +65,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         menu.addItem(createActionMenuItem())
         menu.addItem(createFingerCountMenuItem())
         menu.addItem(.separator())
+        menu.addItem(withTitle: "Help", action: #selector(showHelp), keyEquivalent: "")
         menu.addItem(
             withTitle: "About \(BundleInfo.displayName())",
             action: #selector(AppDelegate.showAbout),
@@ -117,8 +119,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     @objc private func openPrivacyAccessibility() {
-        let privacyAccessibilityURL = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")!
-        NSWorkspace.shared.open(privacyAccessibilityURL)
+        SystemSettings.open(.accessibility)
     }
 
     @objc private func hideStatusBarItem() {
@@ -128,6 +129,20 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
     @objc private func quit() {
         NSApplication.shared.terminate(self)
+    }
+
+    @objc private func showHelp() {
+        if helpWindow == nil {
+            helpWindow = NSWindow(contentRect: .zero, styleMask: [.closable, .titled], backing: .buffered, defer: true)
+            helpWindow.isReleasedWhenClosed = false
+            helpWindow.title = "\(BundleInfo.displayName()) Help"
+        }
+        // The text depends on the current options.
+        helpWindow.contentViewController = NSHostingController(
+            rootView: HelpView(action: SwipeManager.action, fingerCount: SwipeManager.fingerCount).fixedSize())
+        helpWindow.center()
+        helpWindow.makeKeyAndOrderFront(nil)
+        NSApp.activate(ignoringOtherApps: true)
     }
 
     @objc private func showAbout() {
