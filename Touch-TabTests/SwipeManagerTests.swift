@@ -41,13 +41,20 @@ final class SwipeManagerTests: XCTestCase {
 
     private var events: [KeyEvent] = []
     private var time = Date(timeIntervalSinceReferenceDate: 0)
-    private lazy var manager = SwipeManager(
-        appSwitcher: AppSwitcher { [unowned self] event in
-            events.append(KeyEvent(key: event.getIntegerValueField(.keyboardEventKeycode),
-                                   type: event.type, flags: event.flags))
-        },
-        now: { [unowned self] in time }
-    )
+    private lazy var manager = makeManager(fingerCount: 3)
+
+    private func makeManager(fingerCount: Int, action: SwipeManager.Action = .appSwitcher, history: AppHistory = .shared) -> SwipeManager {
+        SwipeManager(
+            appSwitcher: AppSwitcher { [unowned self] event in
+                events.append(KeyEvent(key: event.getIntegerValueField(.keyboardEventKeycode),
+                                       type: event.type, flags: event.flags))
+            },
+            fingerCount: fingerCount,
+            action: action,
+            history: history,
+            now: { [unowned self] in time }
+        )
+    }
 
     private func frame(_ x: CGFloat, y: CGFloat = 0.5, count: Int = 3, phase: NSTouch.Phase = .moved, firstID: Int = 0) {
         manager.handle(Set((0..<count).map {
@@ -114,6 +121,81 @@ final class SwipeManagerTests: XCTestCase {
             frame(0.7, count: count)
         }
         XCTAssertTrue(events.isEmpty)
+    }
+
+    func testFourFingerSwipeSwitchesWhenSelected() {
+        manager = makeManager(fingerCount: 4)
+        frame(0.5, count: 4)
+        frame(0.6, count: 4)
+        XCTAssertEqual(events, forward)
+        frame(0.6, count: 4, phase: .ended)
+        XCTAssertEqual(events, forward + release)
+    }
+
+    func testOtherFingerCountsDoNotStartSwitchingWhenFourSelected() {
+        manager = makeManager(fingerCount: 4)
+        for count in [2, 3, 5] {
+            frame(0.5, count: count)
+            frame(0.7, count: count)
+        }
+        XCTAssertTrue(events.isEmpty)
+    }
+
+    func testFourFingerGestureSurvivesFingersLandingAndLiftingOneAtATime() {
+        manager = makeManager(fingerCount: 4)
+        frame(0.5, count: 2)
+        frame(0.5, count: 3)
+        frame(0.5, count: 4)
+        frame(0.6, count: 4)
+        frame(0.6, count: 3)
+        frame(0.9, count: 3)
+        frame(0.9, count: 2)
+        XCTAssertEqual(events, forward)
+        frame(0.9, count: 1)
+        XCTAssertEqual(events, forward + release)
+    }
+
+    func testSavedFingerCountFallsBackToThree() throws {
+        let suite = "SwipeManagerTests"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+
+        XCTAssertEqual(SwipeManager.savedFingerCount(in: defaults), 3)
+        defaults.set(4, forKey: "FingerCount")
+        XCTAssertEqual(SwipeManager.savedFingerCount(in: defaults), 4)
+        defaults.set(7, forKey: "FingerCount")
+        XCTAssertEqual(SwipeManager.savedFingerCount(in: defaults), 3)
+    }
+
+    func testHistorySwipesGoOneStepBackAndForwardWithoutKeyEvents() {
+        var activated: [pid_t] = []
+        let history = AppHistory(activate: { activated.append($0) })
+        [1, 2, 3].forEach { history.didActivate($0) }
+        manager = makeManager(fingerCount: 4, action: .history, history: history)
+        frame(0.8, count: 4)
+        frame(0.7, count: 4)
+        time.addTimeInterval(1)
+        frame(0.5, count: 4)
+        frame(0.3, count: 4)
+        frame(0.3, count: 4, phase: .ended)
+        XCTAssertEqual(activated, [2])
+        frame(0.3, count: 4)
+        frame(0.4, count: 4)
+        frame(0.4, count: 4, phase: .ended)
+        XCTAssertEqual(activated, [2, 3])
+        XCTAssertTrue(events.isEmpty)
+    }
+
+    func testSavedActionFallsBackToAppSwitcher() throws {
+        let suite = "SwipeManagerTests"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+
+        XCTAssertEqual(SwipeManager.savedAction(in: defaults), .appSwitcher)
+        defaults.set("history", forKey: "SwipeAction")
+        XCTAssertEqual(SwipeManager.savedAction(in: defaults), .history)
+        defaults.set("unknown", forKey: "SwipeAction")
+        XCTAssertEqual(SwipeManager.savedAction(in: defaults), .appSwitcher)
     }
 
     func testEmptyFrameDoesNotEndGesture() {
@@ -314,5 +396,74 @@ final class SwipeManagerStartupTests: XCTestCase {
         timer.fire()
         XCTAssertEqual(states, [.retrying, .needsAccessibility, .running])
         XCTAssertFalse(timer.isValid)
+    }
+}
+
+final class AppHistoryTests: XCTestCase {
+    private var activated: [pid_t] = []
+    private var time = Date(timeIntervalSinceReferenceDate: 0)
+    private lazy var history = AppHistory(activate: { [unowned self] in activated.append($0) }, now: { [unowned self] in time })
+
+    func testBackAndForwardBetweenTwoApps() {
+        history.didActivate(1)
+        history.didActivate(2)
+        for _ in 0..<2 {
+            history.goBack()
+            history.didActivate(1)
+            history.goForward()
+            history.didActivate(2)
+        }
+        XCTAssertEqual(activated, [1, 2, 1, 2])
+        XCTAssertEqual(history.entries, [1, 2])
+    }
+
+    func testDoesNothingAtBothEnds() {
+        history.goBack()
+        history.goForward()
+        history.didActivate(1)
+        history.goBack()
+        history.goForward()
+        XCTAssertEqual(activated, [])
+    }
+
+    func testNewAppReplacesWhatWasAhead() {
+        [1, 2, 3].forEach { history.didActivate($0) }
+        history.goBack()
+        history.didActivate(2)
+        history.didActivate(4)
+        XCTAssertEqual(history.entries, [1, 2, 4])
+        history.goForward()
+        XCTAssertEqual(activated, [2])
+    }
+
+    func testFastSwipesIgnoreLateActivations() {
+        [1, 2, 3].forEach { history.didActivate($0) }
+        history.goBack()
+        history.goBack()
+        history.didActivate(2)
+        history.didActivate(1)
+        XCTAssertEqual(history.entries, [1, 2, 3])
+        XCTAssertEqual(history.index, 0)
+    }
+
+    func testFailedActivationIsForgotten() {
+        [1, 2, 3].forEach { history.didActivate($0) }
+        history.goBack()
+        time.addTimeInterval(2)
+        history.didActivate(1)
+        XCTAssertEqual(history.entries, [1, 2, 1])
+    }
+
+    func testQuitAppIsRemoved() {
+        [1, 2, 1, 3].forEach { history.didActivate($0) }
+        history.didTerminate(2)
+        XCTAssertEqual(history.entries, [1, 3])
+        XCTAssertEqual(history.index, 1)
+        history.didTerminate(3)
+        history.didActivate(1)
+        XCTAssertEqual(history.entries, [1])
+        XCTAssertEqual(history.index, 0)
+        history.didTerminate(1)
+        XCTAssertEqual(history.index, -1)
     }
 }

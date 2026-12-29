@@ -7,6 +7,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
     private var statusBarItem: NSStatusItem!
     private var aboutWindow: NSWindow!
+    private var helpWindow: NSWindow!
 
     private static func templateImage(named: String) -> NSImage? {
         let image = NSImage(named: named)
@@ -22,6 +23,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         #endif
 
         createStatusBarItem()
+        AppHistory.shared.startTracking()
         SwipeManager.start(hasAccess: PrivacyHelper.isProcessTrustedWithPrompt()) { [weak self] state in
             self?.updateStatusBarItem(state)
         }
@@ -60,10 +62,19 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             break
         }
 
+        menu.addItem(createActionMenuItem())
+        menu.addItem(createFingerCountMenuItem())
+        menu.addItem(.separator())
+        menu.addItem(withTitle: "Help", action: #selector(showHelp), keyEquivalent: "")
         menu.addItem(
             withTitle: "About \(BundleInfo.displayName())",
             action: #selector(AppDelegate.showAbout),
             keyEquivalent: "")
+        menu.addItem(
+            withTitle: "Hide Menu Bar Icon",
+            action: #selector(AppDelegate.hideStatusBarItem),
+            keyEquivalent: ""
+        ).toolTip = "Open \(BundleInfo.displayName()) again to show the icon"
         menu.addItem(
             withTitle: "Quit",
             action: #selector(AppDelegate.quit),
@@ -71,13 +82,67 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         statusBarItem.menu = menu
     }
 
+    private func createActionMenuItem() -> NSMenuItem {
+        let submenu = NSMenu()
+        for action in SwipeManager.Action.allCases {
+            let title = action == .history ? "Go Back and Forward" : "Show App Switcher"
+            let item = submenu.addItem(withTitle: title, action: #selector(selectAction), keyEquivalent: "")
+            item.representedObject = action
+            item.state = action == SwipeManager.action ? .on : .off
+        }
+        let menuItem = NSMenuItem(title: "Swipe to", action: nil, keyEquivalent: "")
+        menuItem.submenu = submenu
+        return menuItem
+    }
+
+    @objc private func selectAction(_ sender: NSMenuItem) {
+        guard let action = sender.representedObject as? SwipeManager.Action else { return }
+        SwipeManager.action = action
+        sender.menu?.items.forEach { $0.state = $0 == sender ? .on : .off }
+    }
+
+    private func createFingerCountMenuItem() -> NSMenuItem {
+        let submenu = NSMenu()
+        for count in SwipeManager.supportedFingerCounts {
+            let item = submenu.addItem(withTitle: "\(count) Fingers", action: #selector(selectFingerCount), keyEquivalent: "")
+            item.tag = count
+            item.state = count == SwipeManager.fingerCount ? .on : .off
+        }
+        let menuItem = NSMenuItem(title: "Swipe with", action: nil, keyEquivalent: "")
+        menuItem.submenu = submenu
+        return menuItem
+    }
+
+    @objc private func selectFingerCount(_ sender: NSMenuItem) {
+        SwipeManager.fingerCount = sender.tag
+        sender.menu?.items.forEach { $0.state = $0 == sender ? .on : .off }
+    }
+
     @objc private func openPrivacyAccessibility() {
-        let privacyAccessibilityURL = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")!
-        NSWorkspace.shared.open(privacyAccessibilityURL)
+        SystemSettings.open(.accessibility)
+    }
+
+    @objc private func hideStatusBarItem() {
+        // Shown again in applicationShouldHandleReopen.
+        statusBarItem.isVisible = false
     }
 
     @objc private func quit() {
         NSApplication.shared.terminate(self)
+    }
+
+    @objc private func showHelp() {
+        if helpWindow == nil {
+            helpWindow = NSWindow(contentRect: .zero, styleMask: [.closable, .titled], backing: .buffered, defer: true)
+            helpWindow.isReleasedWhenClosed = false
+            helpWindow.title = "\(BundleInfo.displayName()) Help"
+        }
+        // The text depends on the current options.
+        helpWindow.contentViewController = NSHostingController(
+            rootView: HelpView(action: SwipeManager.action, fingerCount: SwipeManager.fingerCount).fixedSize())
+        helpWindow.center()
+        helpWindow.makeKeyAndOrderFront(nil)
+        NSApp.activate(ignoringOtherApps: true)
     }
 
     @objc private func showAbout() {
