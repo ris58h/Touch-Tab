@@ -46,15 +46,15 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
         switch state {
         case .needsAccessibility:
-            let warning = NSMenuItem(title: "No Accessibility Access", action: nil, keyEquivalent: "")
+            let warning = NSMenuItem(title: NSLocalizedString("No Accessibility Access", comment: ""), action: nil, keyEquivalent: "")
             warning.image = AppDelegate.templateImage(named: "MenuItem-Warning")
-            warning.toolTip = "Grant access to this application in Privacy & Security settings, located in System Settings"
+            warning.toolTip = NSLocalizedString("Grant access to this application in Privacy & Security settings, located in System Settings", comment: "")
             warning.isEnabled = false
             menu.addItem(warning)
-            menu.addItem(withTitle: "Authorize...", action: #selector(openPrivacyAccessibility), keyEquivalent: "")
+            menu.addItem(withTitle: NSLocalizedString("Authorize...", comment: ""), action: #selector(openPrivacyAccessibility), keyEquivalent: "")
             menu.addItem(.separator())
         case .retrying:
-            let message = "Swipe detection unavailable. Retrying…"
+            let message = NSLocalizedString("Swipe detection unavailable. Retrying…", comment: "")
             statusBarItem.button?.toolTip = message
             menu.addItem(withTitle: message, action: nil, keyEquivalent: "").isEnabled = false
             menu.addItem(.separator())
@@ -65,18 +65,18 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         menu.addItem(createActionMenuItem())
         menu.addItem(createFingerCountMenuItem())
         menu.addItem(.separator())
-        menu.addItem(withTitle: "Help", action: #selector(showHelp), keyEquivalent: "")
+        menu.addItem(withTitle: NSLocalizedString("Help", comment: ""), action: #selector(showHelp), keyEquivalent: "")
         menu.addItem(
-            withTitle: "About \(BundleInfo.displayName())",
+            withTitle: String(format: NSLocalizedString("About %@", comment: ""), BundleInfo.displayName()),
             action: #selector(AppDelegate.showAbout),
             keyEquivalent: "")
         menu.addItem(
-            withTitle: "Hide Menu Bar Icon",
+            withTitle: NSLocalizedString("Hide Menu Bar Icon", comment: ""),
             action: #selector(AppDelegate.hideStatusBarItem),
             keyEquivalent: ""
-        ).toolTip = "Open \(BundleInfo.displayName()) again to show the icon"
+        ).toolTip = String(format: NSLocalizedString("Open %@ again to show the icon", comment: ""), BundleInfo.displayName())
         menu.addItem(
-            withTitle: "Quit",
+            withTitle: NSLocalizedString("Quit", comment: ""),
             action: #selector(AppDelegate.quit),
             keyEquivalent: "")
         statusBarItem.menu = menu
@@ -85,12 +85,12 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     private func createActionMenuItem() -> NSMenuItem {
         let submenu = NSMenu()
         for action in SwipeManager.Action.allCases {
-            let title = action == .history ? "Go Back and Forward" : "Show App Switcher"
+            let title = action == .history ? NSLocalizedString("Go Back and Forward", comment: "") : NSLocalizedString("Show App Switcher", comment: "")
             let item = submenu.addItem(withTitle: title, action: #selector(selectAction), keyEquivalent: "")
             item.representedObject = action
             item.state = action == SwipeManager.action ? .on : .off
         }
-        let menuItem = NSMenuItem(title: "Swipe to", action: nil, keyEquivalent: "")
+        let menuItem = NSMenuItem(title: NSLocalizedString("Swipe to", comment: ""), action: nil, keyEquivalent: "")
         menuItem.submenu = submenu
         return menuItem
     }
@@ -104,11 +104,11 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     private func createFingerCountMenuItem() -> NSMenuItem {
         let submenu = NSMenu()
         for count in SwipeManager.supportedFingerCounts {
-            let item = submenu.addItem(withTitle: "\(count) Fingers", action: #selector(selectFingerCount), keyEquivalent: "")
+            let item = submenu.addItem(withTitle: String(format: NSLocalizedString("%d Fingers", comment: ""), count), action: #selector(selectFingerCount), keyEquivalent: "")
             item.tag = count
             item.state = count == SwipeManager.fingerCount ? .on : .off
         }
-        let menuItem = NSMenuItem(title: "Swipe with", action: nil, keyEquivalent: "")
+        let menuItem = NSMenuItem(title: NSLocalizedString("Swipe with", comment: ""), action: nil, keyEquivalent: "")
         menuItem.submenu = submenu
         return menuItem
     }
@@ -135,7 +135,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         if helpWindow == nil {
             helpWindow = NSWindow(contentRect: .zero, styleMask: [.closable, .titled], backing: .buffered, defer: true)
             helpWindow.isReleasedWhenClosed = false
-            helpWindow.title = "\(BundleInfo.displayName()) Help"
+            helpWindow.title = String(format: NSLocalizedString("%@ Help", comment: ""), BundleInfo.displayName())
         }
         // The text depends on the current options.
         helpWindow.contentViewController = NSHostingController(

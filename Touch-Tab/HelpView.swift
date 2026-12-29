@@ -42,7 +42,7 @@ struct HelpView: View {
         .frame(width: 420, alignment: .leading)
     }
 
-    private func section<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
+    private func section<Content: View>(_ title: LocalizedStringKey, @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(title).font(.headline)
             content().fixedSize(horizontal: false, vertical: true)
