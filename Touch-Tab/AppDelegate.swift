@@ -22,6 +22,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         #endif
 
         createStatusBarItem()
+        AppHistory.shared.startTracking()
         SwipeManager.start(hasAccess: PrivacyHelper.isProcessTrustedWithPrompt()) { [weak self] state in
             self?.updateStatusBarItem(state)
         }
@@ -60,6 +61,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             break
         }
 
+        menu.addItem(createActionMenuItem())
         menu.addItem(createFingerCountMenuItem())
         menu.addItem(.separator())
         menu.addItem(
@@ -71,6 +73,25 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             action: #selector(AppDelegate.quit),
             keyEquivalent: "")
         statusBarItem.menu = menu
+    }
+
+    private func createActionMenuItem() -> NSMenuItem {
+        let submenu = NSMenu()
+        for action in SwipeManager.Action.allCases {
+            let title = action == .history ? "Go Back and Forward" : "Show App Switcher"
+            let item = submenu.addItem(withTitle: title, action: #selector(selectAction), keyEquivalent: "")
+            item.representedObject = action
+            item.state = action == SwipeManager.action ? .on : .off
+        }
+        let menuItem = NSMenuItem(title: "Swipe to", action: nil, keyEquivalent: "")
+        menuItem.submenu = submenu
+        return menuItem
+    }
+
+    @objc private func selectAction(_ sender: NSMenuItem) {
+        guard let action = sender.representedObject as? SwipeManager.Action else { return }
+        SwipeManager.action = action
+        sender.menu?.items.forEach { $0.state = $0 == sender ? .on : .off }
     }
 
     private func createFingerCountMenuItem() -> NSMenuItem {

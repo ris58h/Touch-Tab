@@ -1,6 +1,12 @@
 import Cocoa
 
 class SwipeManager {
+    enum Action: String, CaseIterable {
+        case appSwitcher
+        case history
+    }
+
+    private static let actionKey = "SwipeAction"
     static let supportedFingerCounts = [3, 4]
     private static let fingerCountKey = "FingerCount"
 
@@ -11,16 +17,21 @@ class SwipeManager {
     private static var eventTap: CFMachPort? = nil
     private static let shared = SwipeManager(
         appSwitcher: AppSwitcher { $0.post(tap: .cghidEventTap) },
-        fingerCount: savedFingerCount()
+        fingerCount: savedFingerCount(),
+        action: savedAction()
     )
 
     private let appSwitcher: AppSwitcher
     private let now: () -> Date
     private var fingerCount: Int
+    private var action: Action
+    private let history: AppHistory
 
-    init(appSwitcher: AppSwitcher, fingerCount: Int = 3, now: @escaping () -> Date = Date.init) {
+    init(appSwitcher: AppSwitcher, fingerCount: Int = 3, action: Action = .appSwitcher, history: AppHistory = .shared, now: @escaping () -> Date = Date.init) {
         self.appSwitcher = appSwitcher
         self.fingerCount = fingerCount
+        self.action = action
+        self.history = history
         self.now = now
     }
 
@@ -30,6 +41,18 @@ class SwipeManager {
             shared.fingerCount = newValue
             UserDefaults.standard.set(newValue, forKey: fingerCountKey)
         }
+    }
+
+    static var action: Action {
+        get { shared.action }
+        set {
+            shared.action = newValue
+            UserDefaults.standard.set(newValue.rawValue, forKey: actionKey)
+        }
+    }
+
+    static func savedAction(in defaults: UserDefaults = .standard) -> Action {
+        defaults.string(forKey: actionKey).flatMap(Action.init) ?? .appSwitcher
     }
 
     static func savedFingerCount(in defaults: UserDefaults = .standard) -> Int {
@@ -45,6 +68,15 @@ class SwipeManager {
 
     //TODO: move it somewhere else?
     private func listener(_ eventType: EventType) {
+        if action == .history {
+            switch eventType {
+            case .startOrContinue(.left): history.goBack()
+            case .startOrContinue(.right): history.goForward()
+            case .end: break
+            }
+            return
+        }
+
         switch eventType {
         case .startOrContinue(.left):
             appSwitcher.cmdShiftTab()
@@ -164,7 +196,8 @@ class SwipeManager {
         }
 
         if let startTime = startTime {
-            if now().timeIntervalSince(startTime) < appSwitcherUIDelay {
+            // One swipe is one step in the history.
+            if action == .history || now().timeIntervalSince(startTime) < appSwitcherUIDelay {
                 // We skip subsequent events until App Switcher UI is shown.
                 clearEventState()
                 return
