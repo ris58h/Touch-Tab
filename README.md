@@ -17,6 +17,8 @@ Want to support? [Buy me a coffee](https://www.buymeacoffee.com/ris58h).
 
 ## Usage
 - Use 3-fingers swipe right or 3-fingers swipe left to switch between apps.
+- To swipe with 4 fingers instead, choose `Swipe with > 4 Fingers` in the Touch-Tab status bar menu and turn off `System Settings > Trackpad > More Gestures > Swipe between full-screen apps`. Setting it to 3 fingers isn't enough: macOS then reacts to 4-finger swipes too.
+- To go back and forward between apps instead, like in a web browser, choose `Swipe to > Go Back and Forward`. Swipe left to return to the previous app, right to go forward again.
 - Hold after the swipe or swipe slowly to show App Switcher UI. Pro tip: you can use 2-fingers scroll to switch apps in App Switcher faster.
 
 ### Hide Status Bar Item
