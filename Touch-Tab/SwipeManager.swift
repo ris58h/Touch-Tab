@@ -1,19 +1,63 @@
 import Cocoa
 
 class SwipeManager {
+    enum Action: String, CaseIterable {
+        case appSwitcher
+        case history
+    }
+
+    private static let actionKey = "SwipeAction"
+    static let supportedFingerCounts = [3, 4]
+    private static let fingerCountKey = "FingerCount"
+
     private let accVelXThreshold: Float = 0.07
     // TODO: figure out the real value of the delay.
     private let appSwitcherUIDelay: Double = 0.2
 
     private static var eventTap: CFMachPort? = nil
-    private static let shared = SwipeManager(appSwitcher: AppSwitcher { $0.post(tap: .cghidEventTap) })
+    private static let shared = SwipeManager(
+        appSwitcher: AppSwitcher { $0.post(tap: .cghidEventTap) },
+        fingerCount: savedFingerCount(),
+        action: savedAction()
+    )
 
     private let appSwitcher: AppSwitcher
     private let now: () -> Date
+    private var fingerCount: Int
+    private var action: Action
+    private let history: AppHistory
 
-    init(appSwitcher: AppSwitcher, now: @escaping () -> Date = Date.init) {
+    init(appSwitcher: AppSwitcher, fingerCount: Int = 3, action: Action = .appSwitcher, history: AppHistory = .shared, now: @escaping () -> Date = Date.init) {
         self.appSwitcher = appSwitcher
+        self.fingerCount = fingerCount
+        self.action = action
+        self.history = history
         self.now = now
+    }
+
+    static var fingerCount: Int {
+        get { shared.fingerCount }
+        set {
+            shared.fingerCount = newValue
+            UserDefaults.standard.set(newValue, forKey: fingerCountKey)
+        }
+    }
+
+    static var action: Action {
+        get { shared.action }
+        set {
+            shared.action = newValue
+            UserDefaults.standard.set(newValue.rawValue, forKey: actionKey)
+        }
+    }
+
+    static func savedAction(in defaults: UserDefaults = .standard) -> Action {
+        defaults.string(forKey: actionKey).flatMap(Action.init) ?? .appSwitcher
+    }
+
+    static func savedFingerCount(in defaults: UserDefaults = .standard) -> Int {
+        let saved = defaults.integer(forKey: fingerCountKey)
+        return supportedFingerCounts.contains(saved) ? saved : 3
     }
 
     // Event state.
@@ -24,6 +68,15 @@ class SwipeManager {
 
     //TODO: move it somewhere else?
     private func listener(_ eventType: EventType) {
+        if action == .history {
+            switch eventType {
+            case .startOrContinue(.left): history.goBack()
+            case .startOrContinue(.right): history.goForward()
+            case .end: break
+            }
+            return
+        }
+
         switch eventType {
         case .startOrContinue(.left):
             appSwitcher.cmdShiftTab()
@@ -117,18 +170,19 @@ class SwipeManager {
         }
 
         switch touches.count {
-        case 2: processTwoFingers()
-        case 3: processThreeFingers(touches: touches)
+        case fingerCount: processSwipe(touches: touches)
+        case 2..<fingerCount: processFewerFingers()
         default: endGesture()
         }
     }
 
-    private func processTwoFingers() {
+    private func processFewerFingers() {
+        // Fingers don't land or lift all at once, so having fewer of them for a moment shouldn't end the gesture.
         // Two fingers scrolling in App Switcher is OK but we shouldn't accumulate gesture velocity here.
         clearEventState()
     }
 
-    private func processThreeFingers(touches: Set<NSTouch>) {
+    private func processSwipe(touches: Set<NSTouch>) {
         let velX = horizontalSwipeVelocity(touches: touches)
         // We don't care about non-horizontal swipes.
         if velX == nil {
@@ -142,7 +196,8 @@ class SwipeManager {
         }
 
         if let startTime = startTime {
-            if now().timeIntervalSince(startTime) < appSwitcherUIDelay {
+            // One swipe is one step in the history.
+            if action == .history || now().timeIntervalSince(startTime) < appSwitcherUIDelay {
                 // We skip subsequent events until App Switcher UI is shown.
                 clearEventState()
                 return
