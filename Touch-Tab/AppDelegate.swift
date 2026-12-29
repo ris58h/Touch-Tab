@@ -65,6 +65,11 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             action: #selector(AppDelegate.showAbout),
             keyEquivalent: "")
         menu.addItem(
+            withTitle: "Hide Menu Bar Icon",
+            action: #selector(AppDelegate.hideStatusBarItem),
+            keyEquivalent: ""
+        ).toolTip = "Open \(BundleInfo.displayName()) again to show the icon"
+        menu.addItem(
             withTitle: "Quit",
             action: #selector(AppDelegate.quit),
             keyEquivalent: "")
@@ -74,6 +79,11 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     @objc private func openPrivacyAccessibility() {
         let privacyAccessibilityURL = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")!
         NSWorkspace.shared.open(privacyAccessibilityURL)
+    }
+
+    @objc private func hideStatusBarItem() {
+        // Shown again in applicationShouldHandleReopen.
+        statusBarItem.isVisible = false
     }
 
     @objc private func quit() {
